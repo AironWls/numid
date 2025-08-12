@@ -1,0 +1,12 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  namespace: numid
+  name: numid
+spec:
+  host: numid.apps.ecp.brb.com.br
+  port:
+    targetPort: 8080
+  to:
+    kind: Service
+    name: nginx

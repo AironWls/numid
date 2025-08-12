@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: numid
+  name: numid
+  labels:
+    app: numid
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: numid
+  template:
+    metadata:
+      labels:
+        app: numid
+    spec:
+      containers:
+      - name: numid
+        image: numid:1
+        ports:
+        - containerPort: 9000
+          name: numid
+        imagePullPolicy: Always
+        envFrom:
+          - configMapRef:
+              name: numid-cm
+          - secretRef:
+              name: numid-secret
+        volumeMounts:
+        - name: assets
+          mountPath: "/var/www/html/public/assets"
+

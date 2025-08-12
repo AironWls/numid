@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: numid
+  name: nginx-cm
+data:
+  default.conf: |
+    server {
+      listen 8080;
+      listen [::]:8080;
+      server_name numid.local www.numid.local;
+      # root /usr/share/nginx/html;
+
+      add_header X-Frame-Options "SAMEORIGIN";
+      add_header X-Content-Type-Options "nosniff";
+
+      # index index.php;
+
+      charset utf-8;
+
+      location ^~ /build/ {
+        expires 1y;
+        access_log off;
+        add_header Cache-Control "public, immutable";
+        try_files $uri $uri/ =404;
+      }
+
+      location / {
+          try_files $uri $uri/ /index.php?$query_string;
+      }
+
+      location = /favicon.ico { access_log off; log_not_found off; }
+      location = /robots.txt  { access_log off; log_not_found off; }
+
+      error_page 404 /index.php;
+
+      location ~ ^/index\.php(/|$) {
+          fastcgi_pass numid:9000;
+          fastcgi_param SCRIPT_FILENAME /var/www/html/public$fastcgi_script_name;
+          include fastcgi_params;
+          fastcgi_hide_header X-Powered-By;
+      }
+
+      location ~ /\.(?!well-known).* {
+          deny all;
+      }
+    }
